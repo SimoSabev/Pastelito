@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRef, useEffect, useState } from 'react';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { Award, ArrowUpRight, Quote } from 'lucide-react';
+import { useLang } from '@/components/i18n/LangProvider';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -41,9 +42,25 @@ function AnimatedCounter({ end, duration = 2, suffix = '' }: { end: number; dura
 }
 
 export function About() {
+  const { t, lang } = useLang();
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start end', 'end start'] });
   const yImg = useTransform(scrollYProgress, [0, 1], ['-6%', '12%']);
+
+  const numbersLabel = lang === 'bg' ? 'С числа · Индекс 02' : 'By the numbers · Index 02';
+  const updatedLabel = lang === 'bg' ? 'Обновено ежедневно' : 'Updated daily';
+  const storyIdx = lang === 'bg' ? 'Индекс · 03' : 'Index · 03';
+  const storyLabel = lang === 'bg' ? 'Нашата история' : 'Our story';
+  const valuesIdx = lang === 'bg' ? 'Индекс · 04' : 'Index · 04';
+  const valuesLabel = lang === 'bg' ? 'Ценностите' : 'The Values';
+  const rulesTitle = lang === 'bg' ? (<>Три <span className="italic text-rose">правила</span><br /> които пазим.</>) : (<>Three <span className="italic text-rose">rules</span><br /> we keep.</>);
+  const rulesDesc = lang === 'bg' ? 'Всичко друго — менюто, сезоните, екипът — се променя. Тези не.' : "Everything else — menus, seasons, staff — changes. These don't.";
+  const bakerGuild = lang === 'bg' ? 'Българска пекарска гилдия · Злато · 2023' : 'Bulgarian Bakery Guild · Gold · 2023';
+  const storyCta = lang === 'bg'
+    ? (<>Намини преди 11. <span className="text-rose">Кроасаните пеят най-силно топли.</span></>)
+    : (<>Come by before 11. <span className="text-rose">The croissants sing loudest warm.</span></>);
+
+  const images = [IMG_D, IMG_C, HERO_IMG];
 
   return (
     <section id="about" className="relative bg-cream">
@@ -57,7 +74,7 @@ export function About() {
               transition={{ duration: 0.7, ease: EASE }}
               className="mb-6 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-chocolate/60"
             >
-              <span className="h-px w-8 bg-chocolate/30" /> About · Index 01
+              <span className="h-px w-8 bg-chocolate/30" /> {t.about.index}
               <span className="h-px w-8 bg-chocolate/30" /> Varna
             </motion.div>
             <h1 className="font-serif text-[clamp(2.75rem,10vw,7rem)] font-bold leading-[0.88] tracking-[-0.03em] text-chocolate">
@@ -67,7 +84,7 @@ export function About() {
                 transition={{ duration: 0.9, ease: EASE, delay: 0.1 }}
                 className="block"
               >
-                A small room,
+                {t.about.title1}
               </motion.span>
               <motion.span
                 initial={{ opacity: 0, y: 40 }}
@@ -75,7 +92,7 @@ export function About() {
                 transition={{ duration: 0.9, ease: EASE, delay: 0.2 }}
                 className="block italic"
               >
-                <span className="text-rose">big</span> ovens.
+                <span className="text-rose">{lang === 'bg' ? 'големи' : 'big'}</span> {lang === 'bg' ? 'фурни.' : 'ovens.'}
               </motion.span>
             </h1>
             <motion.p
@@ -84,9 +101,7 @@ export function About() {
               transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
               className="mt-10 max-w-lg text-base leading-relaxed text-chocolate/70 sm:text-lg"
             >
-              Pastelito is a four-table patisserie on Pazar Orehezo, Младост II. Started by
-              two cousins in 2015 with one deck oven, one intention: bake things we would eat
-              ourselves — and nothing we wouldn't.
+              {t.about.lede}
             </motion.p>
           </div>
 
@@ -106,11 +121,11 @@ export function About() {
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-chocolate/40 via-transparent to-transparent" />
             <div className="absolute inset-x-6 bottom-6 flex items-end justify-between text-cream">
               <div>
-                <div className="font-serif text-[0.6rem] uppercase tracking-[0.3em] opacity-80">Est.</div>
+                <div className="font-serif text-[0.6rem] uppercase tracking-[0.3em] opacity-80">{lang === 'bg' ? 'Осн.' : 'Est.'}</div>
                 <div className="font-serif text-4xl font-bold">2015</div>
               </div>
               <div className="rounded-full border border-cream/30 bg-cream/10 px-3 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.22em] backdrop-blur">
-                Pazar Orehezo
+                {t.about.overlay.place}
               </div>
             </div>
           </motion.div>
@@ -122,43 +137,41 @@ export function About() {
         <ScrollReveal>
           <div className="mb-10 flex items-end justify-between">
             <div className="text-xs uppercase tracking-[0.3em] text-chocolate/60">
-              By the numbers · Index 02
+              {numbersLabel}
             </div>
-            <div className="text-xs text-chocolate/40">Updated daily</div>
+            <div className="text-xs text-chocolate/40">{updatedLabel}</div>
           </div>
         </ScrollReveal>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {[
-            { n: 10, s: '+', k: 'Years baking', d: 0 },
-            { n: 5000, s: '+', k: 'Cakes delivered', d: 0.06 },
-            { n: 1200, s: '+', k: 'Happy customers', d: 0.12 },
-            { n: 49, s: 'deci', k: 'Google rating', d: 0.18 },
-          ].map((item, i) => (
+          {t.about.stats.map((item, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: '-10%' }}
-              transition={{ duration: 0.8, delay: item.d, ease: EASE }}
+              transition={{ duration: 0.8, delay: i * 0.06, ease: EASE }}
               className="group relative overflow-hidden rounded-3xl border border-chocolate/10 bg-white p-5 sm:p-6"
             >
               <div className="font-serif text-[clamp(2.5rem,7vw,4.5rem)] font-bold leading-none tracking-[-0.02em] text-chocolate">
-                {item.s === 'deci' ? (
+                {item.decimal ? (
                   <>
-                    <AnimatedCounter end={4} />
+                    <AnimatedCounter end={Math.floor(item.k)} />
                     <span className="text-rose">.</span>
-                    <AnimatedCounter end={9} />
+                    <AnimatedCounter end={Math.round((item.k - Math.floor(item.k)) * 10)} />
                   </>
                 ) : (
                   <>
-                    <AnimatedCounter end={item.n} />
-                    {item.s === '+' && <span className="text-rose">+</span>}
+                    <AnimatedCounter end={item.k} />
+                    {item.suffix && <span className="text-rose">{item.suffix}</span>}
                   </>
                 )}
               </div>
               <div className="mt-3 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-chocolate/55">
-                {item.k}
+                {item.l}
+              </div>
+              <div className="mt-1 text-[0.6rem] text-chocolate/40">
+                {item.sub}
               </div>
               <div className="mt-4 flex justify-end">
                 <div className="h-px w-10 bg-chocolate/20 transition-all duration-500 group-hover:w-16 group-hover:bg-rose" />
@@ -182,38 +195,31 @@ export function About() {
           <div className="col-span-12 lg:col-span-7 lg:pl-8">
             <ScrollReveal>
               <div className="mb-6 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-cream/60">
-                <span className="h-px w-8 bg-cream/40" /> Index · 03
-                <span className="h-px w-8 bg-cream/40" /> Our story
+                <span className="h-px w-8 bg-cream/40" /> {storyIdx}
+                <span className="h-px w-8 bg-cream/40" /> {storyLabel}
               </div>
               <h2 className="font-serif text-[clamp(2rem,5.5vw,4rem)] font-bold leading-[0.95] tracking-[-0.02em]">
                 <Quote className="mr-3 inline h-8 w-8 text-rose sm:h-10 sm:w-10" />
-                We don't bake for Instagram.
-                <br className="hidden sm:block" />{' '}
-                <span className="italic text-rose">We bake for the neighbour</span>
-                <br className="hidden sm:block" /> who comes every Saturday.
+                {t.about.storyTitle}
               </h2>
             </ScrollReveal>
 
             <ScrollReveal delay={0.1}>
               <p className="mt-8 max-w-xl text-sm leading-relaxed text-cream/75 sm:text-base">
-                French butter from Normandy. Bulgarian milk. Valrhona chocolate. Yeast we've been
-                keeping alive since the first week. No colourings, no fondant, no shortcuts that
-                would show up a week later.
+                {t.about.storyBody1}
               </p>
             </ScrollReveal>
 
             <ScrollReveal delay={0.2}>
               <p className="mt-5 max-w-xl text-sm leading-relaxed text-cream/65 sm:text-base">
-                Three bakers, one pastry chef, one cat named Tartine who is technically not staff.
-                Wholesale for six Varna cafés, retail every morning from nine. Closed Mondays,
-                because rest is an ingredient too.
+                {t.about.storyBody2}
               </p>
             </ScrollReveal>
 
             <ScrollReveal delay={0.3}>
               <div className="mt-10 inline-flex items-center gap-3 rounded-full border border-cream/20 px-4 py-2 text-xs uppercase tracking-[0.22em]">
                 <Award className="h-4 w-4 text-rose" />
-                <span>Bulgarian Bakery Guild · Gold · 2023</span>
+                <span>{bakerGuild}</span>
               </div>
             </ScrollReveal>
           </div>
@@ -226,44 +232,24 @@ export function About() {
           <div className="mb-12 grid grid-cols-12 items-end gap-6">
             <div className="col-span-12 md:col-span-7">
               <div className="mb-5 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-chocolate/60">
-                <span className="h-px w-8 bg-chocolate/30" /> Index · 04
-                <span className="h-px w-8 bg-chocolate/30" /> The Values
+                <span className="h-px w-8 bg-chocolate/30" /> {valuesIdx}
+                <span className="h-px w-8 bg-chocolate/30" /> {valuesLabel}
               </div>
               <h2 className="font-serif text-[clamp(2rem,5.5vw,4rem)] font-bold leading-[0.95] tracking-[-0.02em] text-chocolate">
-                Three <span className="italic text-rose">rules</span>
-                <br /> we keep.
+                {rulesTitle}
               </h2>
             </div>
             <div className="col-span-12 md:col-span-4 md:col-start-9">
               <p className="text-sm leading-relaxed text-chocolate/65">
-                Everything else — menus, seasons, staff — changes. These don't.
+                {rulesDesc}
               </p>
             </div>
           </div>
         </ScrollReveal>
 
         <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
-          {[
-            {
-              n: '01',
-              title: 'Butter is not optional.',
-              body: 'French Normandy, 82% fat. No margarine, no vegetable shortening, no compromise. You taste the difference in every layer.',
-              img: IMG_D,
-            },
-            {
-              n: '02',
-              title: 'Time is an ingredient.',
-              body: '48-hour fermentation on sourdough. 72 folds on laminated dough. Nothing is rushed, because nothing rushed tastes right.',
-              img: IMG_C,
-            },
-            {
-              n: '03',
-              title: 'We know your name.',
-              body: 'Small bakery, small counter. If you come twice, we remember your order. If you come thrice, you get the good gossip.',
-              img: HERO_IMG,
-            },
-          ].map((v, i) => (
-            <ScrollReveal key={v.n} delay={i * 0.08}>
+          {t.about.values.map((v, i) => (
+            <ScrollReveal key={i} delay={i * 0.08}>
               <motion.article
                 whileHover={{ y: -6 }}
                 transition={{ duration: 0.5, ease: EASE }}
@@ -271,12 +257,12 @@ export function About() {
               >
                 <div className="relative aspect-[5/4] w-full overflow-hidden">
                   <img
-                    src={v.img}
+                    src={images[i]}
                     alt=""
                     className="h-full w-full object-cover transition-transform duration-[1200ms] group-hover:scale-[1.06]"
                   />
                   <span className="absolute left-4 top-4 rounded-full bg-cream/90 px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.3em] text-chocolate backdrop-blur">
-                    № {v.n}
+                    № 0{i + 1}
                   </span>
                 </div>
                 <div className="p-5 sm:p-6">
@@ -296,20 +282,20 @@ export function About() {
         <div className="mx-auto max-w-[92rem] px-4 pb-20 sm:px-6 sm:pb-28 lg:px-10">
           <div className="flex flex-col items-start gap-6 rounded-3xl border border-chocolate/10 bg-cream p-8 sm:p-12 md:flex-row md:items-center md:justify-between">
             <p className="font-serif text-2xl italic leading-tight text-chocolate sm:text-3xl">
-              Come by before 11. <span className="text-rose">The croissants sing loudest warm.</span>
+              {storyCta}
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/order"
                 className="group inline-flex items-center gap-2 rounded-full bg-chocolate px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.22em] text-cream transition-transform hover:-translate-y-0.5"
               >
-                Order <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                {t.about.ctaOrder} <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-2 rounded-full border border-chocolate/20 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.22em] text-chocolate transition-colors hover:border-chocolate"
               >
-                Visit us
+                {t.about.ctaVisit}
               </Link>
             </div>
           </div>

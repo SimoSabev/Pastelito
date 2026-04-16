@@ -18,69 +18,21 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useLang } from '@/components/i18n/LangProvider';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
-type CakeType = {
-  id: string;
-  title: string;
-  desc: string;
-  img: string;
-  from: string;
+const CAKE_IMAGES: Record<string, string> = {
+  custom: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
+  wedding: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=800&q=80',
+  birthday: 'https://images.unsplash.com/photo-1586985289906-406988974504?auto=format&fit=crop&w=800&q=80',
+  kids: 'https://images.unsplash.com/photo-1557925923-cd4648e211a0?auto=format&fit=crop&w=800&q=80',
+  eclairs: 'https://images.unsplash.com/photo-1464195244916-405fa0a82545?auto=format&fit=crop&w=800&q=80',
+  dietary: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=800&q=80',
 };
 
-const cakeTypes: CakeType[] = [
-  {
-    id: 'custom',
-    title: 'По поръчка',
-    desc: 'Уникална торта по ваша идея',
-    img: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80',
-    from: 'от 45 лв',
-  },
-  {
-    id: 'wedding',
-    title: 'Сватбена',
-    desc: 'Елегантна за вашия празник',
-    img: 'https://images.unsplash.com/photo-1519915028121-7d3463d20b13?auto=format&fit=crop&w=800&q=80',
-    from: 'от 180 лв',
-  },
-  {
-    id: 'birthday',
-    title: 'Рожден ден',
-    desc: 'Празнична торта с украса',
-    img: 'https://images.unsplash.com/photo-1586985289906-406988974504?auto=format&fit=crop&w=800&q=80',
-    from: 'от 38 лв',
-  },
-  {
-    id: 'kids',
-    title: 'Детска',
-    desc: 'С любими герои',
-    img: 'https://images.unsplash.com/photo-1557925923-cd4648e211a0?auto=format&fit=crop&w=800&q=80',
-    from: 'от 42 лв',
-  },
-  {
-    id: 'eclairs',
-    title: 'Еклерова',
-    desc: 'Класическа еклерова наслада',
-    img: 'https://images.unsplash.com/photo-1464195244916-405fa0a82545?auto=format&fit=crop&w=800&q=80',
-    from: 'от 28 лв',
-  },
-  {
-    id: 'dietary',
-    title: 'Диетична',
-    desc: 'Без захар или глутен',
-    img: 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=800&q=80',
-    from: 'от 48 лв',
-  },
-];
-
-const steps = [
-  { n: '01', label: 'Изберете' },
-  { n: '02', label: 'Детайли' },
-  { n: '03', label: 'Контакт' },
-];
-
 export default function OrderWizard() {
+  const { t } = useLang();
   const [step, setStep] = useState(1);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formData, setFormData] = useState({
@@ -93,6 +45,11 @@ export default function OrderWizard() {
     phone: '',
     email: '',
   });
+
+  const cakeTypes = t.order.orderCakeTypes.map((c) => ({
+    ...c,
+    img: CAKE_IMAGES[c.id] ?? CAKE_IMAGES.custom,
+  }));
 
   const updateForm = (key: string, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -111,7 +68,7 @@ export default function OrderWizard() {
   const nextStep = () => step < 3 && canNext && setStep(step + 1);
   const prevStep = () => step > 1 && setStep(step - 1);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: { preventDefault: () => void }) => {
     e.preventDefault();
     if (!canSubmit) return;
     setIsSubmitted(true);
@@ -149,20 +106,20 @@ export default function OrderWizard() {
             <Check className="h-10 w-10" strokeWidth={2.5} />
           </motion.div>
           <div className="mb-5 flex items-center justify-center gap-3 text-xs uppercase tracking-[0.3em] text-chocolate/50">
-            <span className="h-px w-8 bg-chocolate/30" /> Потвърдено
+            <span className="h-px w-8 bg-chocolate/30" /> {t.order.confirmed}
             <span className="h-px w-8 bg-chocolate/30" />
           </div>
           <h2 className="font-serif text-[clamp(2.5rem,7vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.02em] text-chocolate">
-            Поръчката е <span className="italic text-rose">приета</span>.
+            {t.order.successTitle1} <span className="italic text-rose">{t.order.successTitle2}</span>.
           </h2>
           <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-chocolate/65">
-            Благодарим ви. Ще се свържем с вас в рамките на 2 часа за потвърждение и финална цена.
+            {t.order.successBody}
           </p>
           <Link
             href="/"
             className="mt-10 inline-flex items-center gap-2 rounded-full border border-chocolate/20 px-7 py-4 text-sm font-semibold uppercase tracking-[0.22em] text-chocolate transition-colors hover:border-chocolate"
           >
-            <ArrowLeft className="h-4 w-4" /> Към началото
+            <ArrowLeft className="h-4 w-4" /> {t.order.successHome}
           </Link>
         </motion.div>
       </div>
@@ -177,19 +134,17 @@ export default function OrderWizard() {
           <div className="col-span-12 md:col-span-7">
             <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-chocolate/60">
               <span className="h-px w-8 bg-chocolate/30" />
-              <span>Order · Step {step}/3</span>
+              <span>
+                {t.order.headerIndex} · {t.order.stepLabel} {step}/3
+              </span>
               <span className="h-px w-8 bg-chocolate/30" />
             </div>
             <h1 className="font-serif text-[clamp(2.5rem,8vw,5.5rem)] font-bold leading-[0.92] tracking-[-0.02em] text-chocolate">
-              Create an <span className="italic text-rose">order</span>,
-              <br /> we'll take it from here.
+              {t.order.title1} <span className="italic text-rose">{t.order.title2}</span>
             </h1>
           </div>
           <div className="col-span-12 md:col-span-4 md:col-start-9">
-            <p className="text-sm leading-relaxed text-chocolate/65">
-              Three steps. Two minutes. A baker will WhatsApp you within two hours with a final price
-              and pickup window.
-            </p>
+            <p className="text-sm leading-relaxed text-chocolate/65">{t.order.description}</p>
           </div>
         </div>
 
@@ -204,7 +159,7 @@ export default function OrderWizard() {
             />
           </div>
           <div className="mt-3 flex items-center justify-between">
-            {steps.map((s, i) => {
+            {t.order.steps.map((s, i) => {
               const isActive = step === i + 1;
               const isDone = step > i + 1;
               return (
@@ -249,10 +204,10 @@ export default function OrderWizard() {
               >
                 <div className="mb-6 flex items-end justify-between">
                   <h2 className="font-serif text-2xl font-bold text-chocolate sm:text-3xl">
-                    What are we baking?
+                    {t.order.step1Title}
                   </h2>
                   <span className="text-[0.65rem] uppercase tracking-[0.22em] text-chocolate/40">
-                    Select one
+                    {t.order.selectOne}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
@@ -320,11 +275,11 @@ export default function OrderWizard() {
                 <div className="space-y-8">
                   <div>
                     <h2 className="mb-6 font-serif text-2xl font-bold text-chocolate sm:text-3xl">
-                      Delivery details
+                      {t.order.step2Title}
                     </h2>
 
                     <div className="space-y-5">
-                      <Field icon={Package} label="Брой / порции">
+                      <Field icon={Package} label={t.order.fields.quantity}>
                         <input
                           type="number"
                           inputMode="numeric"
@@ -335,7 +290,7 @@ export default function OrderWizard() {
                         />
                       </Field>
 
-                      <Field icon={Calendar} label="Дата за доставка">
+                      <Field icon={Calendar} label={t.order.fields.date}>
                         <input
                           type="date"
                           value={formData.deliveryDate}
@@ -344,11 +299,11 @@ export default function OrderWizard() {
                         />
                       </Field>
 
-                      <Field icon={Truck} label="Начин на получаване">
+                      <Field icon={Truck} label={t.order.fields.method}>
                         <div className="grid grid-cols-2 gap-3">
                           {[
-                            { v: 'pickup', l: 'Вземане', icon: Store },
-                            { v: 'delivery', l: 'Доставка', icon: Truck },
+                            { v: 'pickup', l: t.order.fields.pickup, icon: Store },
+                            { v: 'delivery', l: t.order.fields.delivery, icon: Truck },
                           ].map(({ v, l, icon: Icon }) => {
                             const active = formData.deliveryMethod === v;
                             return (
@@ -371,12 +326,12 @@ export default function OrderWizard() {
                         </div>
                       </Field>
 
-                      <Field icon={MessageSquare} label="Допълнителни бележки">
+                      <Field icon={MessageSquare} label={t.order.fields.notes}>
                         <textarea
                           rows={4}
                           value={formData.notes}
                           onChange={(e) => updateForm('notes', e.target.value)}
-                          placeholder="Алергии, декорация, надпис..."
+                          placeholder={t.order.fields.notesPlaceholder}
                           className="w-full resize-none rounded-2xl border border-chocolate/15 bg-white px-4 py-4 text-base text-chocolate outline-none transition-all focus:border-chocolate focus:ring-2 focus:ring-chocolate/10"
                         />
                       </Field>
@@ -396,7 +351,7 @@ export default function OrderWizard() {
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-chocolate/50 to-transparent" />
                         <span className="absolute left-4 top-4 rounded-full bg-cream/90 px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-chocolate backdrop-blur">
-                          Избрано
+                          {t.order.selected}
                         </span>
                       </div>
                       <div className="p-5">
@@ -405,7 +360,7 @@ export default function OrderWizard() {
                         </div>
                         <p className="mt-1 text-sm text-chocolate/60">{selectedCake.desc}</p>
                         <div className="mt-4 flex items-center justify-between border-t border-chocolate/10 pt-4 text-xs">
-                          <span className="text-chocolate/50">Начална цена</span>
+                          <span className="text-chocolate/50">{t.order.startingPrice}</span>
                           <span className="font-serif text-base font-bold text-chocolate">
                             {selectedCake.from}
                           </span>
@@ -428,21 +383,21 @@ export default function OrderWizard() {
               >
                 <form id="order-form" onSubmit={handleSubmit} className="space-y-8">
                   <h2 className="font-serif text-2xl font-bold text-chocolate sm:text-3xl">
-                    Your contact
+                    {t.order.step3Title}
                   </h2>
 
                   <div className="space-y-5">
-                    <Field icon={User} label="Име и фамилия" required>
+                    <Field icon={User} label={t.order.fields.name} required>
                       <input
                         required
                         value={formData.name}
                         onChange={(e) => updateForm('name', e.target.value)}
-                        placeholder="Иван Иванов"
+                        placeholder={t.order.fields.namePlaceholder}
                         autoComplete="name"
                         className="w-full rounded-2xl border border-chocolate/15 bg-white px-4 py-4 text-base text-chocolate outline-none transition-all focus:border-chocolate focus:ring-2 focus:ring-chocolate/10"
                       />
                     </Field>
-                    <Field icon={Phone} label="Телефон" required>
+                    <Field icon={Phone} label={t.order.fields.phone} required>
                       <input
                         required
                         type="tel"
@@ -450,18 +405,18 @@ export default function OrderWizard() {
                         autoComplete="tel"
                         value={formData.phone}
                         onChange={(e) => updateForm('phone', e.target.value)}
-                        placeholder="0888 123 456"
+                        placeholder={t.order.fields.phonePlaceholder}
                         className="w-full rounded-2xl border border-chocolate/15 bg-white px-4 py-4 text-base text-chocolate outline-none transition-all focus:border-chocolate focus:ring-2 focus:ring-chocolate/10"
                       />
                     </Field>
-                    <Field icon={Mail} label="Имейл (незадължително)">
+                    <Field icon={Mail} label={t.order.fields.email}>
                       <input
                         type="email"
                         inputMode="email"
                         autoComplete="email"
                         value={formData.email}
                         onChange={(e) => updateForm('email', e.target.value)}
-                        placeholder="email@example.com"
+                        placeholder={t.order.fields.emailPlaceholder}
                         className="w-full rounded-2xl border border-chocolate/15 bg-white px-4 py-4 text-base text-chocolate outline-none transition-all focus:border-chocolate focus:ring-2 focus:ring-chocolate/10"
                       />
                     </Field>
@@ -481,7 +436,7 @@ export default function OrderWizard() {
                         <div className="absolute inset-0 bg-gradient-to-t from-chocolate/60 to-transparent" />
                         <div className="absolute inset-x-4 bottom-4 text-cream">
                           <div className="font-serif text-[0.6rem] uppercase tracking-[0.3em] opacity-80">
-                            Summary
+                            {t.order.summary}
                           </div>
                           <div className="font-serif text-2xl font-bold">
                             {selectedCake.title}
@@ -490,19 +445,24 @@ export default function OrderWizard() {
                       </div>
                     )}
                     <dl className="divide-y divide-chocolate/10 text-sm">
-                      <SumRow k="Брой" v={formData.quantity} />
-                      <SumRow k="Дата" v={formData.deliveryDate || '—'} />
+                      <SumRow k={t.order.summaryFields.quantity} v={formData.quantity} />
+                      <SumRow k={t.order.summaryFields.date} v={formData.deliveryDate || '—'} />
                       <SumRow
-                        k="Метод"
-                        v={formData.deliveryMethod === 'pickup' ? 'Вземане' : 'Доставка'}
+                        k={t.order.summaryFields.method}
+                        v={
+                          formData.deliveryMethod === 'pickup'
+                            ? t.order.fields.pickup
+                            : t.order.fields.delivery
+                        }
                       />
-                      {formData.notes && <SumRow k="Бележки" v={formData.notes} multiline />}
+                      {formData.notes && (
+                        <SumRow k={t.order.summaryFields.notes} v={formData.notes} multiline />
+                      )}
                     </dl>
                     <div className="flex items-start gap-3 border-t border-chocolate/10 bg-cream/50 p-5">
                       <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-rose" />
                       <p className="text-[0.7rem] leading-relaxed text-chocolate/65">
-                        Цената е ориентировъчна. Ще ви пишем по WhatsApp с финалната сума и час
-                        за вземане.
+                        {t.order.priceNote}
                       </p>
                     </div>
                   </div>
@@ -525,11 +485,11 @@ export default function OrderWizard() {
             )}
           >
             <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">Назад</span>
+            <span className="hidden sm:inline">{t.order.back}</span>
           </button>
 
           <div className="hidden font-serif text-sm italic text-chocolate/50 sm:block">
-            Step {step} of 3
+            {t.order.stepLabel} {step} / 3
           </div>
 
           {step < 3 ? (
@@ -539,7 +499,7 @@ export default function OrderWizard() {
               disabled={!canNext}
               className="group inline-flex items-center gap-2 rounded-full bg-chocolate px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-cream shadow-warm transition-all hover:-translate-y-0.5 hover:shadow-warm-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 sm:px-7 sm:py-4"
             >
-              Напред
+              {t.order.next}
               <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-0.5" />
             </button>
           ) : (
@@ -549,7 +509,7 @@ export default function OrderWizard() {
               disabled={!canSubmit}
               className="group inline-flex items-center gap-2 rounded-full bg-rose px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-cream shadow-warm transition-all hover:-translate-y-0.5 hover:shadow-warm-lg disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 sm:px-7 sm:py-4"
             >
-              Изпрати
+              {t.order.submit}
               <Check className="h-4 w-4" strokeWidth={3} />
             </button>
           )}

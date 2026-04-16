@@ -4,6 +4,7 @@ import { Toaster } from 'sonner'
 import './globals.css'
 import { Header } from '@/components/layout/Header'
 import { Footer } from '@/components/layout/Footer'
+import { LangProvider } from '@/components/i18n/LangProvider'
 
 const playfair = Playfair_Display({
   subsets: ['latin', 'cyrillic'],
@@ -31,19 +32,21 @@ export default function RootLayout({
   return (
     <html lang="bg" className={`${playfair.variable} ${nunito.variable}`}>
       <body className="font-sans antialiased bg-cream overflow-x-hidden">
-        <div className="grain-overlay" aria-hidden />
-        <Header />
-        <main className="min-h-screen pt-20">
-          {children}
-        </main>
-        <Footer />
-        <Toaster
-          position="top-right"
-          richColors
-          toastOptions={{
-            style: { fontFamily: 'var(--font-nunito)' }
-          }}
-        />
+        <LangProvider>
+          <div className="grain-overlay" aria-hidden />
+          <Header />
+          <main className="min-h-screen pt-20">
+            {children}
+          </main>
+          <Footer />
+          <Toaster
+            position="top-right"
+            richColors
+            toastOptions={{
+              style: { fontFamily: 'var(--font-nunito)' }
+            }}
+          />
+        </LangProvider>
       </body>
     </html>
   )

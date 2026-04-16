@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import Link from 'next/link';
 import { useRef } from 'react';
 import { ArrowUpRight, Star } from 'lucide-react';
+import { useLang } from '@/components/i18n/LangProvider';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const HERO_IMG =
@@ -12,11 +13,20 @@ const SIDE_IMG =
   'https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=600&q=80';
 
 export function Hero() {
+  const { t } = useLang();
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const yImg = useTransform(scrollYProgress, [0, 1], ['0%', '18%']);
   const yText = useTransform(scrollYProgress, [0, 1], ['0%', '-8%']);
   const rotate = useTransform(scrollYProgress, [0, 1], [0, 6]);
+
+  const marqueeItems = [
+    t.hero.marquee.signature,
+    t.hero.marquee.handcrafted,
+    t.hero.marquee.established,
+    t.hero.marquee.fresh,
+    t.hero.marquee.dawn,
+  ];
 
   return (
     <section ref={ref} className="relative min-h-[100svh] overflow-hidden bg-cream">
@@ -29,16 +39,12 @@ export function Hero() {
         >
           {Array.from({ length: 2 }).map((_, i) => (
             <span key={i} className="flex items-center gap-6 px-6 font-serif text-xs uppercase tracking-[0.4em] text-chocolate/70">
-              <span>Signature</span>
-              <span className="text-rose">✦</span>
-              <span>Handcrafted in Varna</span>
-              <span className="text-rose">✦</span>
-              <span>Est. 2015</span>
-              <span className="text-rose">✦</span>
-              <span>Fresh daily</span>
-              <span className="text-rose">✦</span>
-              <span>Since dawn</span>
-              <span className="text-rose">✦</span>
+              {marqueeItems.map((m, j) => (
+                <span key={j} className="flex items-center gap-6">
+                  <span>{m}</span>
+                  <span className="text-rose">✦</span>
+                </span>
+              ))}
             </span>
           ))}
         </motion.div>
@@ -60,9 +66,9 @@ export function Hero() {
             className="mb-6 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-chocolate/60"
           >
             <span className="h-px w-10 bg-chocolate/30" />
-            <span>Index · 01</span>
+            <span>{t.hero.index}</span>
             <span className="h-px w-10 bg-chocolate/30" />
-            <span>Pâtisserie</span>
+            <span>{t.hero.kind}</span>
           </motion.div>
 
           <h1 className="font-serif leading-[0.88] tracking-[-0.03em] text-chocolate">
@@ -72,7 +78,7 @@ export function Hero() {
               transition={{ duration: 1, ease: EASE, delay: 0.05 }}
               className="block text-[clamp(4rem,14vw,12rem)] font-bold"
             >
-              Paste<span className="italic text-rose">l</span>ito
+              {t.hero.titlePrefix}<span className="italic text-rose">{t.hero.titleItalic}</span>{t.hero.titleSuffix}
             </motion.span>
             <motion.span
               initial={{ opacity: 0, y: 40 }}
@@ -80,7 +86,7 @@ export function Hero() {
               transition={{ duration: 1, ease: EASE, delay: 0.15 }}
               className="mt-2 block text-[clamp(1.75rem,4.5vw,3.5rem)] font-light italic text-chocolate/80"
             >
-              baked <span className="text-chocolate">by hand</span>, every morning.
+              {t.hero.subtitle1} <span className="text-chocolate">{t.hero.subtitle2}</span>
             </motion.span>
           </h1>
 
@@ -91,8 +97,7 @@ export function Hero() {
             className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-[auto_1fr] sm:items-start"
           >
             <p className="max-w-sm text-sm leading-relaxed text-chocolate/70 sm:text-base">
-              A small Varna bakery making precise, unfussy pastry — croissants, éclairs,
-              breads, custom cakes. No shortcuts, no dyes, just butter, flour and time.
+              {t.hero.description}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 sm:justify-end">
@@ -100,7 +105,7 @@ export function Hero() {
                 href="/order"
                 className="group inline-flex items-center gap-3 rounded-full bg-chocolate px-7 py-4 text-sm font-semibold uppercase tracking-[0.2em] text-cream shadow-warm transition-all hover:-translate-y-0.5 hover:shadow-warm-lg"
               >
-                Order now
+                {t.hero.orderNow}
                 <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
               <Link
@@ -108,7 +113,7 @@ export function Hero() {
                 className="group inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.22em] text-chocolate/80 transition-colors hover:text-chocolate"
               >
                 <span className="relative">
-                  View menu
+                  {t.hero.viewMenu}
                   <span className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-chocolate transition-transform duration-500 group-hover:scale-x-100" />
                 </span>
               </Link>
@@ -123,9 +128,9 @@ export function Hero() {
             className="mt-14 grid max-w-xl grid-cols-3 gap-4 border-t border-chocolate/15 pt-6"
           >
             {[
-              { k: '4.9', l: 'Google', sub: <Star className="h-3 w-3 fill-caramel text-caramel" /> },
-              { k: '1.2K+', l: 'Orders', sub: 'since 2015' },
-              { k: '48h', l: 'Sourdough', sub: 'fermented' },
+              { k: t.hero.stats.rating.k, l: t.hero.stats.rating.l, sub: <Star className="h-3 w-3 fill-caramel text-caramel" /> },
+              { k: t.hero.stats.orders.k, l: t.hero.stats.orders.l, sub: t.hero.stats.orders.sub },
+              { k: t.hero.stats.sourdough.k, l: t.hero.stats.sourdough.l, sub: t.hero.stats.sourdough.sub },
             ].map((s, i) => (
               <div key={i} className="flex flex-col">
                 <span className="flex items-baseline gap-1 font-serif text-3xl font-bold text-chocolate sm:text-4xl">
@@ -155,21 +160,21 @@ export function Hero() {
           >
             <img
               src={HERO_IMG}
-              alt="Signature chocolate cake"
+              alt={t.hero.productName}
               loading="eager"
               className="h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-chocolate/25 via-transparent to-transparent" />
             <div className="absolute left-5 top-5 rounded-full bg-cream/85 px-4 py-1.5 text-[0.6rem] font-semibold uppercase tracking-[0.28em] text-chocolate backdrop-blur">
-              Today · Chocolate 72%
+              {t.hero.todayBadge}
             </div>
             <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between text-cream">
               <div>
-                <div className="font-serif text-xs italic opacity-80">Nº 047</div>
-                <div className="font-serif text-xl font-bold">Millionaire</div>
+                <div className="font-serif text-xs italic opacity-80">{t.hero.productNumber}</div>
+                <div className="font-serif text-xl font-bold">{t.hero.productName}</div>
               </div>
               <div className="rounded-full bg-cream/95 px-3 py-1.5 text-xs font-bold text-chocolate">
-                38 лв
+                38 {t.common.currency}
               </div>
             </div>
           </motion.div>
@@ -189,7 +194,7 @@ export function Hero() {
               className="h-full w-full object-cover"
             />
             <div className="absolute bottom-2 left-2 rounded-full bg-chocolate px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-cream">
-              Bestseller
+              {t.hero.bestseller}
             </div>
           </motion.div>
 
@@ -201,9 +206,9 @@ export function Hero() {
             className="absolute right-6 top-1/3 flex h-24 w-24 items-center justify-center rounded-full bg-rose text-center text-cream shadow-warm-lg sm:h-28 sm:w-28"
           >
             <div className="rotate-[-8deg]">
-              <div className="font-serif text-[0.6rem] uppercase tracking-[0.2em] opacity-80">from</div>
+              <div className="font-serif text-[0.6rem] uppercase tracking-[0.2em] opacity-80">{t.hero.priceFrom}</div>
               <div className="font-serif text-2xl font-bold">3.20</div>
-              <div className="font-serif text-[0.6rem] uppercase tracking-[0.2em] opacity-80">лв</div>
+              <div className="font-serif text-[0.6rem] uppercase tracking-[0.2em] opacity-80">{t.common.currency}</div>
             </div>
           </motion.div>
         </div>
@@ -212,7 +217,7 @@ export function Hero() {
       {/* Bottom ticker — scroll hint */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-[0.6rem] uppercase tracking-[0.4em] text-chocolate/40">
         <motion.span animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 2.4, repeat: Infinity }}>
-          scroll ↓
+          {t.hero.scroll}
         </motion.span>
       </div>
     </section>

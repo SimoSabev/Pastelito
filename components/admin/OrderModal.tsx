@@ -10,19 +10,20 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { 
-  User, 
-  Phone, 
-  Mail, 
-  Building2, 
-  Cake, 
-  Package, 
-  Truck, 
-  Calendar, 
+import {
+  User,
+  Phone,
+  Mail,
+  Building2,
+  Cake,
+  Package,
+  Truck,
+  Calendar,
   Banknote,
   MessageSquare,
-  Clock
+  Clock,
 } from 'lucide-react';
+import { useLang } from '@/components/i18n/LangProvider';
 
 interface OrderModalProps {
   order: Order;
@@ -30,22 +31,12 @@ interface OrderModalProps {
   onUpdate: (order: Order) => void;
 }
 
-const platformLabels: Record<string, string> = {
-  gmail: 'Gmail',
-  viber: 'Viber',
-  whatsapp: 'WhatsApp',
-  facebook: 'Facebook',
-  phone: 'Телефон',
-};
-
-const statusLabels: Record<OrderStatus, string> = {
-  new: 'Нова',
-  'in-progress': 'В процес',
-  ready: 'Готова',
-  delivered: 'Доставена',
-};
+const STATUS_OPTIONS: OrderStatus[] = ['new', 'in-progress', 'ready', 'delivered'];
 
 export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
+  const { t } = useLang();
+  const m = t.admin.modal;
+
   const handleStatusChange = (newStatus: OrderStatus) => {
     onUpdate({
       ...order,
@@ -59,15 +50,11 @@ export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
       <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2 mb-2">
-            <Badge variant={order.platform}>
-              {platformLabels[order.platform]}
-            </Badge>
-            <Badge variant={order.customer.type}>
-              {order.customer.type === 'b2b' ? 'B2B' : 'B2C'}
-            </Badge>
+            <Badge variant={order.platform}>{t.admin.platforms[order.platform]}</Badge>
+            <Badge variant={order.customer.type}>{order.customer.type === 'b2b' ? 'B2B' : 'B2C'}</Badge>
           </div>
           <DialogTitle className="font-serif text-2xl">
-            Поръчка {order.id}
+            {m.orderPrefix} {order.id}
           </DialogTitle>
         </DialogHeader>
 
@@ -76,7 +63,7 @@ export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
           <div className="space-y-3">
             <h4 className="font-bold text-chocolate flex items-center gap-2">
               <User className="w-4 h-4" />
-              Клиент
+              {m.customer}
             </h4>
             <div className="bg-cream p-4 rounded-lg space-y-2">
               <p className="font-medium">{order.customer.name}</p>
@@ -103,29 +90,29 @@ export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
           <div className="space-y-3">
             <h4 className="font-bold text-chocolate flex items-center gap-2">
               <Cake className="w-4 h-4" />
-              Детайли за поръчката
+              {m.orderDetailsTitle}
             </h4>
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-cream p-3 rounded-lg">
-                <p className="text-sm text-gray-500">Вид торта</p>
+                <p className="text-sm text-gray-500">{m.cakeType}</p>
                 <p className="font-medium">{order.cakeType}</p>
               </div>
               <div className="bg-cream p-3 rounded-lg">
-                <p className="text-sm text-gray-500">Количество</p>
+                <p className="text-sm text-gray-500">{m.quantity}</p>
                 <p className="font-medium flex items-center gap-1">
                   <Package className="w-4 h-4" />
-                  {order.quantity} бр.
+                  {order.quantity} {t.admin.pieces}
                 </p>
               </div>
               <div className="bg-cream p-3 rounded-lg">
-                <p className="text-sm text-gray-500">Цена</p>
+                <p className="text-sm text-gray-500">{m.price}</p>
                 <p className="font-medium flex items-center gap-1">
                   <Banknote className="w-4 h-4" />
-                  {order.price} лв
+                  {order.price} {t.admin.currency}
                 </p>
               </div>
               <div className="bg-cream p-3 rounded-lg">
-                <p className="text-sm text-gray-500">Дата на доставка</p>
+                <p className="text-sm text-gray-500">{m.deliveryDate}</p>
                 <p className="font-medium flex items-center gap-1">
                   <Calendar className="w-4 h-4" />
                   {order.deliveryDate}
@@ -138,15 +125,13 @@ export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
           <div className="space-y-3">
             <h4 className="font-bold text-chocolate flex items-center gap-2">
               <Truck className="w-4 h-4" />
-              Доставка
+              {m.deliverySection}
             </h4>
             <div className="bg-cream p-4 rounded-lg">
               <p className="font-medium">
-                {order.deliveryMethod === 'pickup' ? 'Вземане от място' : 'Доставка'}
+                {order.deliveryMethod === 'pickup' ? m.pickupAtPlace : m.deliveryMethod}
               </p>
-              {order.address && (
-                <p className="text-sm text-gray-600 mt-1">{order.address}</p>
-              )}
+              {order.address && <p className="text-sm text-gray-600 mt-1">{order.address}</p>}
             </div>
           </div>
 
@@ -155,7 +140,7 @@ export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
             <div className="space-y-3">
               <h4 className="font-bold text-chocolate flex items-center gap-2">
                 <MessageSquare className="w-4 h-4" />
-                Бележки
+                {m.notes}
               </h4>
               <div className="bg-cream p-4 rounded-lg">
                 <p className="text-sm">{order.notes}</p>
@@ -167,16 +152,16 @@ export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
           <div className="space-y-3 pt-4 border-t">
             <h4 className="font-bold text-chocolate flex items-center gap-2">
               <Clock className="w-4 h-4" />
-              Статус
+              {m.status}
             </h4>
             <Select value={order.status} onValueChange={handleStatusChange}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {(Object.keys(statusLabels) as OrderStatus[]).map((status) => (
+                {STATUS_OPTIONS.map((status) => (
                   <SelectItem key={status} value={status}>
-                    {statusLabels[status]}
+                    {t.admin.statuses[status]}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -185,7 +170,7 @@ export function OrderModal({ order, onClose, onUpdate }: OrderModalProps) {
         </div>
 
         <div className="flex justify-end mt-6">
-          <Button onClick={onClose}>Затвори</Button>
+          <Button onClick={onClose}>{m.close}</Button>
         </div>
       </DialogContent>
     </Dialog>

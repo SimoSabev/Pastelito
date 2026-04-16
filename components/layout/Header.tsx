@@ -5,14 +5,8 @@ import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-
-const navLinks = [
-  { href: '/', labelBg: 'Начало', labelEn: 'Home' },
-  { href: '/menu', labelBg: 'Меню', labelEn: 'Menu' },
-  { href: '/order', labelBg: 'Поръчка', labelEn: 'Order' },
-  { href: '/about', labelBg: 'За нас', labelEn: 'About' },
-  { href: '/contact', labelBg: 'Контакти', labelEn: 'Contact' },
-];
+import { useLang } from '@/components/i18n/LangProvider';
+import type { Lang } from '@/lib/i18n/dictionary';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -25,8 +19,16 @@ function DiamondLogo({ className }: { className?: string }) {
 }
 
 export function Header() {
+  const { lang, setLang, t } = useLang();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [language, setLanguage] = useState<'bg' | 'en'>('bg');
+
+  const navLinks = [
+    { href: '/', label: t.nav.home },
+    { href: '/menu', label: t.nav.menu },
+    { href: '/order', label: t.nav.order },
+    { href: '/about', label: t.nav.about },
+    { href: '/contact', label: t.nav.contact },
+  ];
 
   const { scrollY } = useScroll();
   const padY = useTransform(scrollY, [0, 120], ['1.25rem', '0.65rem']);
@@ -82,7 +84,7 @@ export function Header() {
                   href={link.href}
                   className="group relative text-sm font-medium tracking-wide text-chocolate/80 transition-colors hover:text-chocolate"
                 >
-                  {language === 'bg' ? link.labelBg : link.labelEn}
+                  {link.label}
                   <span className="pointer-events-none absolute -bottom-1 left-0 h-px w-0 bg-chocolate transition-all duration-500 group-hover:w-full" />
                 </Link>
               </motion.div>
@@ -100,10 +102,10 @@ export function Header() {
               {(['bg', 'en'] as const).map((lng) => (
                 <button
                   key={lng}
-                  onClick={() => setLanguage(lng)}
+                  onClick={() => setLang(lng as Lang)}
                   className={cn(
                     'px-3 py-1 rounded-full text-xs font-semibold transition-all',
-                    language === lng
+                    lang === lng
                       ? 'bg-chocolate text-cream shadow-sm'
                       : 'text-chocolate hover:bg-chocolate/10'
                   )}
@@ -127,14 +129,14 @@ export function Header() {
                 <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
                 <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.121 1.532 5.847L.057 23.882l6.214-1.452A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.9a9.884 9.884 0 01-5.032-1.37l-.36-.214-3.733.873.938-3.622-.235-.373A9.868 9.868 0 012.1 12C2.1 6.534 6.534 2.1 12 2.1S21.9 6.534 21.9 12 17.466 21.9 12 21.9z" />
               </svg>
-              <span>{language === 'bg' ? 'Поръчай' : 'Order'}</span>
+              <span>{t.nav.orderCta}</span>
               <span className="transition-transform duration-500 group-hover:translate-x-0.5">→</span>
             </motion.a>
 
             <button
               className="md:hidden rounded-lg p-2 text-chocolate transition-colors hover:bg-chocolate/5"
               onClick={() => setIsMobileMenuOpen((v) => !v)}
-              aria-label="Toggle menu"
+              aria-label={t.nav.toggleMenu}
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -166,7 +168,7 @@ export function Header() {
                         className="block border-b border-chocolate/5 py-2.5 font-medium text-chocolate/80 last:border-0 hover:text-chocolate"
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
-                        {language === 'bg' ? link.labelBg : link.labelEn}
+                        {link.label}
                       </Link>
                     </motion.div>
                   ))}
@@ -181,18 +183,18 @@ export function Header() {
                       <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
                       <path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.121 1.532 5.847L.057 23.882l6.214-1.452A11.942 11.942 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.9a9.884 9.884 0 01-5.032-1.37l-.36-.214-3.733.873.938-3.622-.235-.373A9.868 9.868 0 012.1 12C2.1 6.534 6.534 2.1 12 2.1S21.9 6.534 21.9 12 17.466 21.9 12 21.9z" />
                     </svg>
-                    {language === 'bg' ? 'Поръчай чрез WhatsApp' : 'Order via WhatsApp'}
+                    {t.nav.orderWhatsapp}
                   </a>
 
                   <div className="flex items-center gap-2 pt-3">
-                    <span className="text-xs font-medium text-chocolate/50">Език:</span>
+                    <span className="text-xs font-medium text-chocolate/50">{t.common.language}:</span>
                     {(['bg', 'en'] as const).map((lng) => (
                       <button
                         key={lng}
-                        onClick={() => setLanguage(lng)}
+                        onClick={() => setLang(lng as Lang)}
                         className={cn(
                           'px-3 py-1 rounded-full text-xs font-semibold transition-all',
-                          language === lng
+                          lang === lng
                             ? 'bg-chocolate text-cream'
                             : 'bg-chocolate/10 text-chocolate'
                         )}

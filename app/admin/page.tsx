@@ -24,29 +24,39 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { format } from 'date-fns';
+import { useLang } from '@/components/i18n/LangProvider';
 
 type ViewType = 'calendar' | 'gantt' | 'kanban';
 
-const platformMeta: Record<Platform, { label: string; color: string }> = {
-  gmail: { label: 'Gmail', color: 'bg-red-100 text-red-700' },
-  viber: { label: 'Viber', color: 'bg-purple-100 text-purple-700' },
-  whatsapp: { label: 'WhatsApp', color: 'bg-green-100 text-green-700' },
-  facebook: { label: 'Facebook', color: 'bg-blue-100 text-blue-700' },
-  phone: { label: 'Телефон', color: 'bg-amber-100 text-amber-700' },
+const platformColor: Record<Platform, string> = {
+  gmail: 'bg-red-100 text-red-700',
+  viber: 'bg-purple-100 text-purple-700',
+  whatsapp: 'bg-green-100 text-green-700',
+  facebook: 'bg-blue-100 text-blue-700',
+  phone: 'bg-amber-100 text-amber-700',
 };
 
-const views: { id: ViewType; label: string; icon: typeof Calendar }[] = [
-  { id: 'calendar', label: 'Календар', icon: Calendar },
-  { id: 'gantt', label: 'Гант', icon: BarChart3 },
-  { id: 'kanban', label: 'Канбан', icon: LayoutGrid },
-];
+const platformHue: Record<Platform, string> = {
+  gmail: '#ef4444',
+  viber: '#a855f7',
+  whatsapp: '#22c55e',
+  facebook: '#3b82f6',
+  phone: '#d4a574',
+};
 
 export default function AdminPage() {
+  const { t } = useLang();
   const [view, setView] = useState<ViewType>('kanban');
   const [selectedPlatform, setSelectedPlatform] = useState<Platform | 'all'>('all');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [orders, setOrders] = useState<Order[]>(mockOrders);
   const [filterOpen, setFilterOpen] = useState(false);
+
+  const views: { id: ViewType; label: string; icon: typeof Calendar }[] = [
+    { id: 'calendar', label: t.admin.views.calendar, icon: Calendar },
+    { id: 'gantt', label: t.admin.views.gantt, icon: BarChart3 },
+    { id: 'kanban', label: t.admin.views.kanban, icon: LayoutGrid },
+  ];
 
   const filteredOrders = useMemo(
     () => (selectedPlatform === 'all' ? orders : orders.filter((o) => o.platform === selectedPlatform)),
@@ -86,12 +96,12 @@ export default function AdminPage() {
         <div className="mx-auto flex max-w-[92rem] items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-10">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-[0.6rem] uppercase tracking-[0.3em] text-chocolate/50">
-              <span>Обрador</span>
+              <span>{t.admin.systemLabel}</span>
               <span>·</span>
-              <span>v1.0</span>
+              <span>{t.admin.systemVersion}</span>
             </div>
             <h1 className="mt-1 truncate font-serif text-2xl font-bold leading-tight sm:text-3xl">
-              Поръчки · днес
+              {t.admin.subtitle}
             </h1>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -99,7 +109,7 @@ export default function AdminPage() {
               href="/"
               className="hidden items-center gap-1.5 rounded-full border border-chocolate/15 px-3 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-chocolate/70 transition-colors hover:border-chocolate hover:text-chocolate sm:inline-flex"
             >
-              Към сайта <ExternalLink className="h-3.5 w-3.5" />
+              {t.admin.siteLink} <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <OrderSimulation orders={orders} setOrders={setOrders} />
           </div>
@@ -109,14 +119,35 @@ export default function AdminPage() {
       <div className="mx-auto max-w-[92rem] px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         {/* Stats bento — 2 cols mobile, 4 cols desktop */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <StatCard icon={Package} label="Общо" value={stats.total} sub="всички канали" tone="chocolate" delay={0} />
-          <StatCard icon={Clock} label="Днес" value={stats.today} sub="за доставка" tone="rose" delay={0.05} />
-          <StatCard icon={TrendingUp} label="В процес" value={stats.pending} sub="активни" tone="caramel" delay={0.1} />
+          <StatCard
+            icon={Package}
+            label={t.admin.stats.total.label}
+            value={stats.total}
+            sub={t.admin.stats.total.sub}
+            tone="chocolate"
+            delay={0}
+          />
+          <StatCard
+            icon={Clock}
+            label={t.admin.stats.today.label}
+            value={stats.today}
+            sub={t.admin.stats.today.sub}
+            tone="rose"
+            delay={0.05}
+          />
+          <StatCard
+            icon={TrendingUp}
+            label={t.admin.stats.pending.label}
+            value={stats.pending}
+            sub={t.admin.stats.pending.sub}
+            tone="caramel"
+            delay={0.1}
+          />
           <StatCard
             icon={Coins}
-            label="Приходи"
-            value={`${stats.revenue} лв`}
-            sub="този период"
+            label={t.admin.stats.revenue.label}
+            value={`${stats.revenue} ${t.admin.currency}`}
+            sub={t.admin.stats.revenue.sub}
             tone="chocolate"
             delay={0.15}
           />
@@ -131,30 +162,25 @@ export default function AdminPage() {
         >
           <div className="mb-3 flex items-baseline justify-between">
             <div className="text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-chocolate/50">
-              Канали
+              {t.admin.channelsTag}
             </div>
-            <span className="text-[0.65rem] text-chocolate/40">{orders.length} общо</span>
+            <span className="text-[0.65rem] text-chocolate/40">
+              {orders.length} {t.admin.totalLabel}
+            </span>
           </div>
           <div className="flex h-2 w-full overflow-hidden rounded-full bg-chocolate/5">
             {(Object.keys(byPlatform) as Platform[]).map((p) => {
               const pct = orders.length ? (byPlatform[p] / orders.length) * 100 : 0;
               if (pct === 0) return null;
-              const hue: Record<Platform, string> = {
-                gmail: '#ef4444',
-                viber: '#a855f7',
-                whatsapp: '#22c55e',
-                facebook: '#3b82f6',
-                phone: '#d4a574',
-              };
               return (
                 <motion.div
                   key={p}
                   initial={{ width: 0 }}
                   animate={{ width: `${pct}%` }}
                   transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ backgroundColor: hue[p] }}
+                  style={{ backgroundColor: platformHue[p] }}
                   className="h-full"
-                  title={`${platformMeta[p].label}: ${byPlatform[p]}`}
+                  title={`${t.admin.platforms[p]}: ${byPlatform[p]}`}
                 />
               );
             })}
@@ -164,11 +190,9 @@ export default function AdminPage() {
               <span key={p} className="inline-flex items-center gap-1.5">
                 <span
                   className="h-2 w-2 rounded-full"
-                  style={{
-                    backgroundColor: { gmail: '#ef4444', viber: '#a855f7', whatsapp: '#22c55e', facebook: '#3b82f6', phone: '#d4a574' }[p],
-                  }}
+                  style={{ backgroundColor: platformHue[p] }}
                 />
-                {platformMeta[p].label}
+                {t.admin.platforms[p]}
                 <span className="text-chocolate/40">{byPlatform[p]}</span>
               </span>
             ))}
@@ -203,7 +227,9 @@ export default function AdminPage() {
             >
               <span className="inline-flex items-center gap-2">
                 <Filter className="h-4 w-4" />
-                {selectedPlatform === 'all' ? 'Всички канали' : platformMeta[selectedPlatform as Platform].label}
+                {selectedPlatform === 'all'
+                  ? t.admin.allChannels
+                  : t.admin.platforms[selectedPlatform as Platform]}
               </span>
               <ChevronDown className={`h-3.5 w-3.5 transition-transform ${filterOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -216,7 +242,7 @@ export default function AdminPage() {
                   transition={{ duration: 0.2 }}
                   className="absolute right-0 top-[calc(100%+0.5rem)] z-20 min-w-[12rem] overflow-hidden rounded-2xl border border-chocolate/10 bg-white p-1 shadow-warm-lg"
                 >
-                  {(['all', ...(Object.keys(platformMeta) as Platform[])] as const).map((p) => (
+                  {(['all', ...(Object.keys(platformColor) as Platform[])] as const).map((p) => (
                     <li key={p}>
                       <button
                         onClick={() => {
@@ -229,7 +255,7 @@ export default function AdminPage() {
                             : 'text-chocolate/70 hover:bg-chocolate/5 hover:text-chocolate'
                         }`}
                       >
-                        <span>{p === 'all' ? 'Всички канали' : platformMeta[p].label}</span>
+                        <span>{p === 'all' ? t.admin.allChannels : t.admin.platforms[p]}</span>
                         {p !== 'all' && <span className="opacity-60">{byPlatform[p]}</span>}
                       </button>
                     </li>
@@ -275,9 +301,11 @@ export default function AdminPage() {
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose opacity-60" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-rose" />
                   </span>
-                  <span className="text-xs font-semibold uppercase tracking-[0.2em] text-chocolate">Последни</span>
+                  <span className="text-xs font-semibold uppercase tracking-[0.2em] text-chocolate">
+                    {t.admin.recent}
+                  </span>
                 </div>
-                <span className="text-[0.65rem] text-chocolate/40">live</span>
+                <span className="text-[0.65rem] text-chocolate/40">{t.admin.live}</span>
               </div>
               <ul className="divide-y divide-chocolate/5">
                 <AnimatePresence initial={false}>
@@ -295,20 +323,22 @@ export default function AdminPage() {
                         className="group flex w-full items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-chocolate/5"
                       >
                         <span
-                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[0.65rem] font-bold uppercase tracking-wider ${platformMeta[o.platform].color}`}
+                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[0.65rem] font-bold uppercase tracking-wider ${platformColor[o.platform]}`}
                         >
-                          {platformMeta[o.platform].label.slice(0, 2)}
+                          {t.admin.platforms[o.platform].slice(0, 2)}
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-sm font-semibold text-chocolate">{o.customer.name}</div>
                           <div className="truncate text-[0.7rem] text-chocolate/55">
-                            {o.cakeType} · {o.quantity} бр.
+                            {o.cakeType} · {o.quantity} {t.admin.pieces}
                           </div>
                         </div>
                         <div className="shrink-0 text-right">
-                          <div className="font-serif text-sm font-bold text-chocolate">{o.price} лв</div>
+                          <div className="font-serif text-sm font-bold text-chocolate">
+                            {o.price} {t.admin.currency}
+                          </div>
                           <div className="text-[0.6rem] uppercase tracking-[0.15em] text-chocolate/40">
-                            {o.status}
+                            {t.admin.statuses[o.status]}
                           </div>
                         </div>
                         <ArrowUpRight className="h-4 w-4 shrink-0 text-chocolate/30 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-rose" />
@@ -318,7 +348,7 @@ export default function AdminPage() {
                 </AnimatePresence>
               </ul>
               {recentFeed.length === 0 && (
-                <div className="px-5 py-10 text-center text-sm text-chocolate/40">Няма поръчки още</div>
+                <div className="px-5 py-10 text-center text-sm text-chocolate/40">{t.admin.noOrdersYet}</div>
               )}
             </div>
           </aside>

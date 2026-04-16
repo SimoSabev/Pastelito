@@ -1,8 +1,8 @@
 import { Gallery } from '@/app/sections/Gallery';
 
 export const metadata = {
-  title: 'Меню | Pastelito',
-  description: 'Разгледайте нашето вкусно меню от торти, еклери и специални десерти.',
+  title: 'Pastelito',
+  description: 'Pastelito — handcrafted pastry, bread and bespoke cakes in Varna.',
 };
 
 export default function MenuPage() {

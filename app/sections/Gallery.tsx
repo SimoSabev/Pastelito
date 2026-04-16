@@ -4,25 +4,21 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ScrollReveal } from '@/components/ScrollReveal';
 import { X, ArrowUpRight } from 'lucide-react';
+import { useLang } from '@/components/i18n/LangProvider';
 
-const categories = [
-  { id: 'all', labelBg: 'Всички', labelEn: 'All' },
-  { id: 'pastry', labelBg: 'Сладкиши', labelEn: 'Pastries' },
-  { id: 'bread', labelBg: 'Хляб', labelEn: 'Bread' },
-  { id: 'cake', labelBg: 'Торти', labelEn: 'Cakes' },
-  { id: 'eclair', labelBg: 'Еклери', labelEn: 'Éclairs' },
-];
+type Category = 'all' | 'pastry' | 'bread' | 'cake' | 'eclair';
 
 type Product = {
   id: number;
-  category: 'pastry' | 'bread' | 'cake' | 'eclair';
+  category: Exclude<Category, 'all'>;
   img: string;
   titleBg: string;
   titleEn: string;
   descBg: string;
   descEn: string;
-  price: string;
-  tag: string | null;
+  price: string;  // formatted without currency
+  onRequest?: boolean;
+  tag: 'bestseller' | 'new' | 'premium' | null;
   featured?: boolean;
 };
 
@@ -35,8 +31,8 @@ const products: Product[] = [
     titleEn: 'Almond Croissant',
     descBg: 'Хрупкав кроасан с бадемов крем и хрупкави люспи',
     descEn: 'Flaky croissant with almond cream and crispy slivers',
-    price: '4.50 лв',
-    tag: 'Бестселър',
+    price: '4.50',
+    tag: 'bestseller',
     featured: true,
   },
   {
@@ -47,7 +43,7 @@ const products: Product[] = [
     titleEn: 'Valrhona Éclair',
     descBg: 'Белгийски черен шоколад 72 % в деликатно тесто',
     descEn: '72 % Belgian dark chocolate in delicate choux',
-    price: '5.90 лв',
+    price: '5.90',
     tag: null,
   },
   {
@@ -58,8 +54,8 @@ const products: Product[] = [
     titleEn: 'Pistachio Éclair',
     descBg: 'Лек крем от истински шам-фъстък',
     descEn: 'Light pistachio cream in crispy choux',
-    price: '5.90 лв',
-    tag: 'Нов',
+    price: '5.90',
+    tag: 'new',
   },
   {
     id: 4,
@@ -69,7 +65,7 @@ const products: Product[] = [
     titleEn: 'Sourdough Baguette',
     descBg: 'Традиционен багет от 48-часова закваска',
     descEn: 'Traditional baguette, 48-hour sourdough',
-    price: '5.20 лв',
+    price: '5.20',
     tag: null,
   },
   {
@@ -80,7 +76,7 @@ const products: Product[] = [
     titleEn: 'Raspberry Torte',
     descBg: 'Слоеве бишкот, малиново желе и ванилов мус',
     descEn: 'Biscuit layers, raspberry jelly, vanilla mousse',
-    price: '38 лв',
+    price: '38',
     tag: null,
   },
   {
@@ -91,7 +87,7 @@ const products: Product[] = [
     titleEn: 'Canelé',
     descBg: 'Бордоско сладкиш с тъмна карамелена коричка',
     descEn: 'Bordeaux pastry with dark caramel crust',
-    price: '3.80 лв',
+    price: '3.80',
     tag: null,
   },
   {
@@ -102,8 +98,9 @@ const products: Product[] = [
     titleEn: 'Millionaire Cake',
     descBg: 'Шоколад, карамел и хрупкав бретон',
     descEn: 'Chocolate, salted caramel, crispy breton',
-    price: 'по заявка',
-    tag: 'Премиум',
+    price: '',
+    onRequest: true,
+    tag: 'premium',
   },
   {
     id: 8,
@@ -113,7 +110,7 @@ const products: Product[] = [
     titleEn: 'Chunky Cookies',
     descBg: 'Шоколадови парченца и морска сол',
     descEn: 'Chocolate chunks, flaked sea salt',
-    price: '3.20 лв',
+    price: '3.20',
     tag: null,
   },
   {
@@ -124,17 +121,53 @@ const products: Product[] = [
     titleEn: 'Wedding Cake',
     descBg: 'По поръчка — елегантен дизайн',
     descEn: 'Custom order — elegant design',
-    price: 'по заявка',
+    price: '',
+    onRequest: true,
     tag: null,
   },
 ];
 
 export function Gallery() {
-  const [activeCategory, setActiveCategory] = useState('all');
+  const { lang, t } = useLang();
+  const [activeCategory, setActiveCategory] = useState<Category>('all');
   const [selected, setSelected] = useState<Product | null>(null);
-  const [lang] = useState<'bg' | 'en'>('bg');
+
+  const categories: { id: Category; label: string }[] = [
+    { id: 'all', label: t.gallery.categories.all },
+    { id: 'pastry', label: t.gallery.categories.pastries },
+    { id: 'bread', label: t.gallery.categories.bread },
+    { id: 'cake', label: t.gallery.categories.cakes },
+    { id: 'eclair', label: lang === 'bg' ? 'Еклери' : 'Éclairs' },
+  ];
 
   const filtered = activeCategory === 'all' ? products : products.filter((p) => p.category === activeCategory);
+
+  const tagLabel = (tag: Product['tag']): string => {
+    if (!tag) return '';
+    if (lang === 'bg') {
+      return { bestseller: 'Бестселър', new: 'Нов', premium: 'Премиум' }[tag];
+    }
+    return { bestseller: 'Bestseller', new: 'New', premium: 'Premium' }[tag];
+  };
+
+  const priceDisplay = (p: Product): string => {
+    if (p.onRequest) return lang === 'bg' ? 'по заявка' : 'on request';
+    return `${p.price} ${t.common.currency}`;
+  };
+
+  const filterLabel = lang === 'bg' ? 'Филтър' : 'Filter';
+  const cantFindText = lang === 'bg' ? 'Не намирате каквото търсите?' : "Can't find what you're craving?";
+  const askWhatsappText = lang === 'bg' ? 'Питай по WhatsApp' : 'Ask on WhatsApp';
+  const title1 = lang === 'bg' ? 'Свежо' : 'Freshly';
+  const titleItalic = lang === 'bg' ? 'изпечено' : 'baked';
+  const title2 = lang === 'bg' ? 'тихо безупречно.' : 'quietly perfect.';
+  const indexLabel = lang === 'bg' ? 'Индекс · 04' : 'Index · 04';
+  const counterLabel = lang === 'bg' ? 'Витрината' : 'The Counter';
+  const nineDesc = lang === 'bg'
+    ? 'Девет продукта. Ръчно прегънато тесто, френско масло, single-origin шоколад. Натисни карта за пълната история.'
+    : 'Nine products. Hand-folded dough, French butter, single-origin chocolate. Tap a card for the full story.';
+  const priceLabel = lang === 'bg' ? 'Цена' : 'Price';
+  const orderLabel = lang === 'bg' ? 'Поръчай' : 'Order';
 
   return (
     <section id="gallery" className="relative bg-cream py-24 sm:py-32">
@@ -144,18 +177,17 @@ export function Gallery() {
           <div className="mb-12 grid grid-cols-12 items-end gap-6">
             <div className="col-span-12 md:col-span-7">
               <div className="mb-5 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-chocolate/60">
-                <span className="h-px w-8 bg-chocolate/30" /> Index · 04
-                <span className="h-px w-8 bg-chocolate/30" /> The Counter
+                <span className="h-px w-8 bg-chocolate/30" /> {indexLabel}
+                <span className="h-px w-8 bg-chocolate/30" /> {counterLabel}
               </div>
               <h2 className="font-serif text-[clamp(2.25rem,5.5vw,4.5rem)] font-bold leading-[0.95] tracking-[-0.02em] text-chocolate">
-                Freshly <span className="italic text-rose">baked</span>,
-                <br /> quietly perfect.
+                {title1} <span className="italic text-rose">{titleItalic}</span>,
+                <br /> {title2}
               </h2>
             </div>
             <div className="col-span-12 md:col-span-4 md:col-start-9">
               <p className="text-sm leading-relaxed text-chocolate/65">
-                Nine products. Hand-folded dough, French butter, single-origin chocolate.
-                Tap a card for the full story.
+                {nineDesc}
               </p>
             </div>
           </div>
@@ -164,7 +196,7 @@ export function Gallery() {
         {/* Category pills */}
         <ScrollReveal delay={0.1}>
           <div className="mb-10 flex flex-wrap items-center gap-2 border-y border-chocolate/10 py-4">
-            <span className="mr-2 text-[0.65rem] uppercase tracking-[0.25em] text-chocolate/40">Filter</span>
+            <span className="mr-2 text-[0.65rem] uppercase tracking-[0.25em] text-chocolate/40">{filterLabel}</span>
             {categories.map((cat) => (
               <button
                 key={cat.id}
@@ -175,7 +207,7 @@ export function Gallery() {
                     : 'border border-chocolate/15 bg-transparent text-chocolate/70 hover:border-chocolate hover:text-chocolate'
                 }`}
               >
-                {lang === 'bg' ? cat.labelBg : cat.labelEn}
+                {cat.label}
               </button>
             ))}
           </div>
@@ -203,7 +235,7 @@ export function Gallery() {
                   <div className={`relative w-full overflow-hidden ${isFeatured ? 'aspect-[16/10] lg:aspect-auto lg:h-full' : 'aspect-[5/4]'}`}>
                     <img
                       src={product.img}
-                      alt={product.titleEn}
+                      alt={lang === 'bg' ? product.titleBg : product.titleEn}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                     />
@@ -213,7 +245,7 @@ export function Gallery() {
                     <div className="absolute inset-x-4 top-4 flex items-start justify-between">
                       {product.tag ? (
                         <span className="rounded-full bg-rose px-3 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.22em] text-cream shadow-sm">
-                          {product.tag}
+                          {tagLabel(product.tag)}
                         </span>
                       ) : (
                         <span className="font-serif text-xs uppercase tracking-[0.3em] text-cream/80">
@@ -221,7 +253,7 @@ export function Gallery() {
                         </span>
                       )}
                       <span className="rounded-full bg-cream/95 px-3 py-1 text-xs font-bold text-chocolate backdrop-blur">
-                        {product.price}
+                        {priceDisplay(product)}
                       </span>
                     </div>
 
@@ -248,7 +280,7 @@ export function Gallery() {
         <ScrollReveal delay={0.2}>
           <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-chocolate/10 pt-10 sm:flex-row">
             <p className="font-serif text-lg italic text-chocolate/70 sm:text-xl">
-              Can't find what you're craving?
+              {cantFindText}
             </p>
             <a
               href="https://wa.me/359886666000"
@@ -256,7 +288,7 @@ export function Gallery() {
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-3 rounded-full bg-chocolate px-7 py-4 text-sm font-semibold uppercase tracking-[0.2em] text-cream shadow-warm transition-all hover:-translate-y-0.5 hover:shadow-warm-lg"
             >
-              Ask on WhatsApp
+              {askWhatsappText}
               <ArrowUpRight className="h-4 w-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
           </div>
@@ -282,11 +314,11 @@ export function Gallery() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="relative aspect-square md:aspect-auto md:h-full">
-                <img src={selected.img} alt={selected.titleEn} className="h-full w-full object-cover" />
+                <img src={selected.img} alt={lang === 'bg' ? selected.titleBg : selected.titleEn} className="h-full w-full object-cover" />
                 <button
                   onClick={() => setSelected(null)}
                   className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-cream/90 text-chocolate backdrop-blur transition-colors hover:bg-cream"
-                  aria-label="Close"
+                  aria-label={t.common.close}
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -305,8 +337,8 @@ export function Gallery() {
                 </div>
                 <div className="mt-8 flex items-center justify-between border-t border-chocolate/10 pt-6">
                   <div>
-                    <div className="text-[0.6rem] uppercase tracking-[0.22em] text-chocolate/50">Price</div>
-                    <div className="font-serif text-2xl font-bold text-chocolate">{selected.price}</div>
+                    <div className="text-[0.6rem] uppercase tracking-[0.22em] text-chocolate/50">{priceLabel}</div>
+                    <div className="font-serif text-2xl font-bold text-chocolate">{priceDisplay(selected)}</div>
                   </div>
                   <a
                     href="https://wa.me/359886666000"
@@ -314,7 +346,7 @@ export function Gallery() {
                     rel="noopener noreferrer"
                     className="group inline-flex items-center gap-2 rounded-full bg-chocolate px-5 py-3 text-xs font-semibold uppercase tracking-[0.22em] text-cream transition-transform hover:-translate-y-0.5"
                   >
-                    Order
+                    {orderLabel}
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                   </a>
                 </div>

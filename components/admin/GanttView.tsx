@@ -1,25 +1,33 @@
 'use client';
 
-import { Order } from '@/types/order';
-import { Badge } from '@/components/ui/badge';
+import { Order, Platform } from '@/types/order';
 import { Card, CardContent } from '@/components/ui/card';
-import { format, parseISO, differenceInDays, addDays } from 'date-fns';
+import { format, differenceInDays, addDays } from 'date-fns';
+import { useLang } from '@/components/i18n/LangProvider';
 
 interface GanttViewProps {
   orders: Order[];
   onOrderClick: (order: Order) => void;
 }
 
+const PLATFORM_COLOR: Record<string, string> = {
+  gmail: 'bg-red-500',
+  viber: 'bg-purple-500',
+  whatsapp: 'bg-green-500',
+  facebook: 'bg-blue-500',
+  phone: 'bg-gray-500',
+};
+
 export function GanttView({ orders, onOrderClick }: GanttViewProps) {
-  // Sort orders by delivery date
-  const sortedOrders = [...orders].sort((a, b) => 
-    new Date(a.deliveryDate).getTime() - new Date(b.deliveryDate).getTime()
+  const { t } = useLang();
+
+  const sortedOrders = [...orders].sort(
+    (a, b) => new Date(a.deliveryDate).getTime() - new Date(b.deliveryDate).getTime()
   );
 
-  // Get date range
-  const dates = sortedOrders.map(o => new Date(o.deliveryDate));
-  const minDate = new Date(Math.min(...dates.map(d => d.getTime())));
-  const maxDate = new Date(Math.max(...dates.map(d => d.getTime())));
+  const dates = sortedOrders.map((o) => new Date(o.deliveryDate));
+  const minDate = dates.length ? new Date(Math.min(...dates.map((d) => d.getTime()))) : new Date();
+  const maxDate = dates.length ? new Date(Math.max(...dates.map((d) => d.getTime()))) : new Date();
   const totalDays = differenceInDays(maxDate, minDate) + 1;
 
   const getOrderPosition = (order: Order) => {
@@ -30,24 +38,14 @@ export function GanttView({ orders, onOrderClick }: GanttViewProps) {
     return { left: leftPercent, width: widthPercent };
   };
 
-  const getPlatformColor = (platform: string) => {
-    const colors: Record<string, string> = {
-      gmail: 'bg-red-500',
-      viber: 'bg-purple-500',
-      whatsapp: 'bg-green-500',
-      facebook: 'bg-blue-500',
-      phone: 'bg-gray-500',
-    };
-    return colors[platform] || 'bg-gray-400';
-  };
+  const getPlatformColor = (platform: string) => PLATFORM_COLOR[platform] || 'bg-gray-400';
 
   return (
     <Card>
       <CardContent className="p-6 overflow-x-auto">
         <div className="min-w-[800px]">
-          {/* Timeline Header */}
           <div className="flex items-center mb-4 pb-2 border-b">
-            <div className="w-48 flex-shrink-0 font-medium">Поръчка</div>
+            <div className="w-48 flex-shrink-0 font-medium">{t.admin.gantt.orderLabel}</div>
             <div className="flex-1 relative h-8">
               {Array.from({ length: Math.min(totalDays, 14) }).map((_, i) => {
                 const date = addDays(minDate, i);
@@ -64,7 +62,6 @@ export function GanttView({ orders, onOrderClick }: GanttViewProps) {
             </div>
           </div>
 
-          {/* Orders */}
           <div className="space-y-3">
             {sortedOrders.map((order) => {
               const pos = getOrderPosition(order);
@@ -91,13 +88,12 @@ export function GanttView({ orders, onOrderClick }: GanttViewProps) {
             })}
           </div>
 
-          {/* Legend */}
           <div className="mt-6 pt-4 border-t flex flex-wrap gap-4">
-            <div className="text-sm font-medium text-gray-500">Платформи:</div>
-            {['gmail', 'viber', 'whatsapp', 'facebook', 'phone'].map((platform) => (
+            <div className="text-sm font-medium text-gray-500">{t.admin.gantt.platformsLegend}</div>
+            {(['gmail', 'viber', 'whatsapp', 'facebook', 'phone'] as Platform[]).map((platform) => (
               <div key={platform} className="flex items-center gap-1 text-xs">
                 <div className={`w-3 h-3 rounded ${getPlatformColor(platform)}`} />
-                <span className="capitalize">{platform}</span>
+                <span>{t.admin.platforms[platform]}</span>
               </div>
             ))}
           </div>

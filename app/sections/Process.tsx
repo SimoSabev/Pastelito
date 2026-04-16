@@ -3,39 +3,20 @@
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { useRef } from 'react';
 import { ScrollReveal } from '@/components/ScrollReveal';
-
-const steps = [
-  {
-    t: '04:30',
-    h: 'Mise en place',
-    b: 'Flour weighed, butter cubed, ovens at 230 °C. Music on, lights low.',
-  },
-  {
-    t: '05:15',
-    h: 'Lamination',
-    b: 'Dough folded in three. Rested. Folded again. Rested. Forty-eight hours of patience.',
-  },
-  {
-    t: '07:00',
-    h: 'Proofing',
-    b: 'Slow rise under linen. Temperature steady at 26 °C. Nothing rushed — never.',
-  },
-  {
-    t: '08:15',
-    h: 'First bake',
-    b: 'Croissants go in. The kitchen smells like caramel and hazelnut.',
-  },
-  {
-    t: '09:00',
-    h: 'Doors open',
-    b: 'Still warm. Still singing. You take one home before we finish counting.',
-  },
-];
+import { useLang } from '@/components/i18n/LangProvider';
 
 export function Process() {
+  const { t, lang } = useLang();
   const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.8', 'end 0.2'] });
+  const timelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ['start 0.8', 'end 0.2'],
+  });
   const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
+
+  const indexLabel = lang === 'bg' ? 'Индекс · 03' : 'Index · 03';
+  const morningLabel = lang === 'bg' ? 'Сутринта' : 'The Morning';
 
   return (
     <section ref={ref} className="relative overflow-hidden bg-cream py-24 sm:py-32">
@@ -44,49 +25,62 @@ export function Process() {
           <div className="mb-16 grid grid-cols-12 items-end gap-6">
             <div className="col-span-12 md:col-span-6">
               <div className="mb-5 flex items-center gap-3 text-xs uppercase tracking-[0.3em] text-chocolate/60">
-                <span className="h-px w-8 bg-chocolate/30" /> Index · 03
-                <span className="h-px w-8 bg-chocolate/30" /> The Morning
+                <span className="h-px w-8 bg-chocolate/30" /> {indexLabel}
+                <span className="h-px w-8 bg-chocolate/30" /> {morningLabel}
               </div>
               <h2 className="font-serif text-[clamp(2.25rem,5.5vw,4.25rem)] font-bold leading-[0.95] tracking-[-0.02em] text-chocolate">
-                A day <span className="italic text-rose">begins</span>
-                <br /> before yours.
+                {t.process.title}{' '}
+                <span className="italic text-rose">{t.process.titleEmphasis}</span>
               </h2>
             </div>
             <div className="col-span-12 md:col-span-5 md:col-start-8">
               <p className="text-sm leading-relaxed text-chocolate/70">
-                Five hours of work before the first coffee is poured. Here is how the morning
-                moves — minute by minute, fold by fold.
+                {t.process.description}
               </p>
             </div>
           </div>
         </ScrollReveal>
 
         {/* Timeline */}
-        <div className="relative grid grid-cols-[auto_1fr] gap-x-6 gap-y-12 sm:grid-cols-[auto_auto_1fr] sm:gap-x-10">
-          {/* Progress line */}
-          <motion.div
-            style={{ scaleY: lineScale, transformOrigin: 'top' }}
-            className="pointer-events-none absolute left-[calc(3.5rem+0.5px)] top-2 bottom-2 w-px bg-chocolate sm:left-[calc(7rem+0.5px)]"
+        <div ref={timelineRef} className="relative">
+          {/* Vertical track — sits at the exact x of each dot */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute top-3 bottom-3 w-px bg-chocolate/10 left-[4.75rem] sm:left-[9rem]"
           />
-          <div className="pointer-events-none absolute left-[calc(3.5rem+0.5px)] top-2 bottom-2 w-px bg-chocolate/10 sm:left-[calc(7rem+0.5px)]" />
+          <motion.div
+            aria-hidden
+            style={{ scaleY: lineScale, transformOrigin: 'top' }}
+            className="pointer-events-none absolute top-3 bottom-3 w-px bg-chocolate left-[4.75rem] sm:left-[9rem]"
+          />
 
-          {steps.map((s, i) => (
-            <ScrollReveal key={s.t} delay={i * 0.06}>
-              <div className="contents">
-                <div className="w-14 pt-1 font-serif text-sm font-bold tracking-wide text-chocolate sm:w-28 sm:text-base">
-                  {s.t}
-                </div>
-                <div className="relative hidden sm:flex">
-                  <span className="mt-2 block h-3 w-3 rounded-full bg-chocolate ring-4 ring-cream" />
-                </div>
-                <div className="relative">
-                  <span className="absolute -left-4 top-2 block h-2 w-2 rounded-full bg-chocolate sm:hidden" />
-                  <h3 className="font-serif text-xl font-bold text-chocolate sm:text-2xl">{s.h}</h3>
-                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-chocolate/65">{s.b}</p>
-                </div>
-              </div>
-            </ScrollReveal>
-          ))}
+          <ol className="space-y-10 sm:space-y-14">
+            {t.process.steps.map((s, i) => (
+              <ScrollReveal key={s.time} delay={i * 0.06}>
+                <li className="flex items-start gap-x-5 sm:gap-x-8">
+                  {/* Time */}
+                  <div className="w-14 shrink-0 pt-1 font-serif text-sm font-bold tracking-wide text-chocolate sm:w-28 sm:text-base">
+                    {s.time}
+                  </div>
+
+                  {/* Dot column (zero-width, dot centered on the track) */}
+                  <div className="relative w-px shrink-0">
+                    <span className="absolute left-1/2 top-2 block h-3 w-3 -translate-x-1/2 rounded-full bg-chocolate ring-4 ring-cream" />
+                  </div>
+
+                  {/* Content */}
+                  <div className="min-w-0 flex-1 pl-5 sm:pl-8">
+                    <h3 className="font-serif text-xl font-bold text-chocolate sm:text-2xl">
+                      {s.title}
+                    </h3>
+                    <p className="mt-2 max-w-lg text-sm leading-relaxed text-chocolate/65">
+                      {s.body}
+                    </p>
+                  </div>
+                </li>
+              </ScrollReveal>
+            ))}
+          </ol>
         </div>
       </div>
     </section>
