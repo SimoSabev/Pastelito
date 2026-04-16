@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Pastelito Brand Colors — extracted from official design system */
+  --cream: #FFF8F2;
+  --dough: #FFF0E4;
+  --vanilla: #FFF5EE;
+  --warm-gray: #F5EEF0;
+
+  /* Primary: Deep wine-rose (brand calls it "Chocolate") */
+  --chocolate: #6B1E3C;
+  --chocolate-light: #C97BA0;
+
+  /* Accent pinks */
+  --pink: #F5D5D0;       /* Soft Peach — section backgrounds */
+  --rose: #E84070;       /* Vibrant Rose — primary CTA */
+  --caramel: #D4A574;    /* Warm amber — star ratings, highlights */
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--cream);
+  color: var(--chocolate);
+}
+
+/* Smooth focus ring */
+*:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 2px;
+}
+
+/* Custom radio button tint */
+input[type="radio"]:accent {
+  color: var(--chocolate);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Grain texture overlay for hero */
+  .grain {
+    position: relative;
+  }
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  /* Full-page paper grain — sits over everything, never moves */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    opacity: 0.10;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/></svg>");
+  }
+
+  /* Order step transition — clip-path reveal between Menu → Customize → Confirm */
+  .step-enter {
+    clip-path: inset(0 0 100% 0);
+  }
+  .step-enter-active {
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 900ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Ribbon progress bar used in 3-step order flow */
+  .ribbon-progress {
+    background: linear-gradient(90deg, var(--chocolate) var(--progress, 0%), rgba(107, 30, 60, 0.12) var(--progress, 0%));
+    transition: background 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
