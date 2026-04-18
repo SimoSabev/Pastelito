@@ -23,6 +23,7 @@ export const dict = {
     nav: {
       home: 'Начало',
       menu: 'Меню',
+      configurator: 'Ателие',
       order: 'Поръчка',
       about: 'За нас',
       contact: 'Контакти',
@@ -497,6 +498,7 @@ export const dict = {
     nav: {
       home: 'Home',
       menu: 'Menu',
+      configurator: 'Studio',
       order: 'Order',
       about: 'About',
       contact: 'Contact',

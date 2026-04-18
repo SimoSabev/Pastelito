@@ -25,6 +25,7 @@ export function Header() {
   const navLinks = [
     { href: '/', label: t.nav.home },
     { href: '/menu', label: t.nav.menu },
+    { href: '/configurator', label: (t.nav as { configurator?: string }).configurator ?? 'Studio' },
     { href: '/order', label: t.nav.order },
     { href: '/about', label: t.nav.about },
     { href: '/contact', label: t.nav.contact },

@@ -15,9 +15,57 @@
 
   /* Accent pinks */
   --pink: #F5D5D0;       /* Soft Peach — section backgrounds */
-  --rose: #E84070;       /* Vibrant Rose — primary CTA */
+  --rose: #E63B7A;       /* Vibrant Rose — primary CTA */
   --caramel: #D4A574;    /* Warm amber — star ratings, highlights */
+
+  /* Landing / Configurator palette */
+  --cream-warm:      #F5E9D7;
+  --paper:           #FFFCF6;
+  --bone:            #EFE5D2;
+  --wine:            #5A1F2E;
+  --wine-deep:       #3D1320;
+  --wine-soft:       #8B4254;
+  --rose-soft:       #F5C9D6;
+  --lavender:        #C9B8D9;
+  --lavender-soft:   #EBE3F2;
+  --mint:            #9FD3CB;
+  --ink:             #2A1A1F;
+  --muted:           #8A6B72;
+  --line:            rgba(90, 31, 46, 0.14);
+
+  --serif: var(--font-playfair), 'Fraunces', Georgia, serif;
+  --sans:  var(--font-nunito), 'Inter Tight', system-ui, sans-serif;
+  --mono:  'JetBrains Mono', ui-monospace, monospace;
+
+  --shadow-soft:  0 8px 32px -12px rgba(90, 31, 46, 0.18);
+  --shadow-warm:  0 24px 64px -20px rgba(90, 31, 46, 0.32);
+  --shadow-pop:   0 20px 50px -16px rgba(230, 59, 122, 0.32);
 }
+
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
+@keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes bounce  { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+.fade-up { animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.scroll-area::-webkit-scrollbar { width: 6px; height: 6px; }
+.scroll-area::-webkit-scrollbar-track { background: transparent; }
+.scroll-area::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
 
 html {
   scroll-behavior: smooth;
